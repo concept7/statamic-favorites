@@ -1,3 +1,5 @@
+![Statamic Favorites: let visitors save entries for later](https://raw.githubusercontent.com/concept7/statamic-favorites/1.x/art/banner.png)
+
 # Statamic Favorites
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/concept7/statamic-favorites.svg?style=flat-square)](https://packagist.org/packages/concept7/statamic-favorites)
@@ -22,6 +24,15 @@ statically cached pages.
 ```bash
 composer require concept7/statamic-favorites
 ```
+
+## How it works
+
+![A visitor taps a heart, the addon saves the entry in their session, and the counter, every heart and the favorites page show it](https://raw.githubusercontent.com/concept7/statamic-favorites/1.x/art/how-it-works.png)
+
+A heart posts its form to the favorites endpoint, which saves the entry in the
+visitor's session and sends them back to the same heart. The counter and every
+heart read that session inside a nocache region of their own, and the favorites
+page stays out of the static cache, so each visitor sees only their own.
 
 ## Configuration
 
