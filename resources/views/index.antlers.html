@@ -1,0 +1,24 @@
+{{#
+    The favorites page. Deliberately plain: a title, a list of what the visitor
+    saved, and an empty state. It exists so the addon works the moment it is
+    installed, and so a project has something to replace. Override it at
+    resources/views/vendor/favorites/index.antlers.html and render the entries
+    however your site renders cards. Server-rendered without a nocache region, which
+    is safe because the addon excludes this page from static caching — see
+    ServiceProvider.
+#}}
+<h1>{{ title ?? {trans key="favorites::messages.title"} }}</h1>
+
+{{ entries = {favorites:entries} }}
+{{ if entries | length }}
+    <ul>
+        {{ entries }}
+            <li>
+                <a href="{{ url }}">{{ title }}</a>
+                {{ partial:favorites::button :id="id" }}
+            </li>
+        {{ /entries }}
+    </ul>
+{{ else }}
+    <p>{{ trans key="favorites::messages.empty" }}</p>
+{{ /if }}

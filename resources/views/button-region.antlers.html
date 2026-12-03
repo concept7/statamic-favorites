@@ -1,0 +1,78 @@
+{{#
+    The heart behind button.antlers.html, which passes `heart_id` and
+    `heart_classes`. A plain form: the browser posts, the endpoint records the
+    favorite and redirects back to this heart's fragment. No JavaScript involved.
+    Rendered inside a nocache region, so even on a statically cached page every
+    visitor gets their own state: the filled or the outline heart, and a hidden
+    `favorited` field that asks for the opposite, which makes the same button add
+    and remove. The region stores what `select` names and loads it back on every
+    cached hit, so it names only the two params and reads them bare, never as
+    `view:x`: `view` gathers the params of every partial rendered so far on the
+    page, query builders included, and one of those serializes the whole Stache
+    store it queries. Not `@auto` either: it also picks `url` out of
+    `favorites:url`, and inside a card that is the card's own url value. The params
+    carry names no other template uses, and button.antlers.html always passes them,
+    so a bare read cannot pick up a variable from around it. They cannot be
+    assignments in button.antlers.html instead: in a loop of cards the first heart's
+    assignment wins inside the tag pair for every later heart.
+#}}
+{{ nocache select="heart_id|heart_classes" }}
+    {{#
+        An Antlers assignment outlives this partial and the render it is part of,
+        so the state goes under a name no other template reads, and the label is
+        picked inline instead of assigned: a `label` set here once turned up in an
+        unrelated template rendered later.
+    #}}
+    {{ heart_is_favorited = {favorites:contains :id="heart_id"} }}
+    <form
+        method="POST"
+        action="{{ favorites:url }}"
+        id="favorite-{{ heart_id }}"
+        class="contents"
+    >
+        {{#
+            `contents` keeps the form out of the layout, so the button is positioned by
+            whatever the host card puts it in and the class contract stays the same as a
+            bare button's.
+        #}}
+        {{ csrf_field }}
+        <input type="hidden" name="entry" value="{{ heart_id }}" />
+        <input
+            type="hidden"
+            name="favorited"
+            value="{{ heart_is_favorited ? '0' : '1' }}"
+        />
+        <button
+            type="submit"
+            aria-pressed="{{ heart_is_favorited ? 'true' : 'false' }}"
+            aria-label="{{ if heart_is_favorited }}{{ trans key='favorites::messages.remove' }}{{ else }}{{ trans key='favorites::messages.add' }}{{ /if }}"
+            class="{{ heart_classes }}"
+        >
+            {{ if heart_is_favorited }}
+                <svg
+                    viewBox="0 -960 960 960"
+                    width="24"
+                    height="24"
+                    aria-hidden="true"
+                    fill="currentColor"
+                >
+                    <path
+                        d="m480-147-38-34q-106-97-175-167T157-472q-41-53-56.5-99T85-666q0-90 60.5-150.5T296-877q52 0 99 22.5t81 62.5q34-40 81-62.5t99-22.5q90 0 150.5 60.5T867-666q0 49-15.5 95T795-472q-41 54-110 124T510-181l-30 34Z"
+                    />
+                </svg>
+            {{ else }}
+                <svg
+                    viewBox="0 -960 960 960"
+                    width="24"
+                    height="24"
+                    aria-hidden="true"
+                    fill="currentColor"
+                >
+                    <path
+                        d="m480-147-38-34q-106-97-175-167T157-472q-41-53-56.5-99T85-666q0-90 60.5-150.5T296-877q52 0 99 22.5t81 62.5q34-40 81-62.5t99-22.5q90 0 150.5 60.5T867-666q0 49-15.5 95T795-472q-41 54-110 124T510-181l-30 34Zm0-81q101-92 166-157.5t103-114q38-48.5 53-86.5t15-80q0-60-40-100t-100-40q-40 0-75 19.5T544-734h-49q-20-31-55-50.5T365-804q-60 0-100 40t-40 100q0 42 15 80t53 86.5q38 48.5 103 114T480-228Zm0-273Z"
+                    />
+                </svg>
+            {{ /if }}
+        </button>
+    </form>
+{{ /nocache }}

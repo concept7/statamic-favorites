@@ -1,0 +1,79 @@
+{
+    "name": "concept7/statamic-favorites",
+    "description": "Let visitors save Statamic entries for later, without an account: favorites live in the session and render per visitor on statically cached pages.",
+    "keywords": [
+        "statamic",
+        "statamic-addon",
+        "favorites",
+        "wishlist",
+        "static-caching"
+    ],
+    "homepage": "https://github.com/concept7/statamic-favorites",
+    "type": "statamic-addon",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Jan Henk Hazelaar",
+            "email": "janhenk@concept7.nl",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.4",
+        "illuminate/contracts": "^12.0||^13.0",
+        "statamic/cms": "^6.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.14",
+        "nunomaduro/collision": "^8.8",
+        "orchestra/testbench": "^11.1.0||^10.0.0",
+        "pestphp/pest": "^4.0",
+        "pestphp/pest-plugin-arch": "^4.0",
+        "pestphp/pest-plugin-laravel": "^4.0",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Concept7\\StatamicFavorites\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Concept7\\StatamicFavorites\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": "@composer run prepare",
+        "prepare": "@php vendor/bin/testbench package:discover --ansi",
+        "analyse": "vendor/bin/phpstan analyse",
+        "test": "vendor/bin/pest",
+        "test-coverage": "vendor/bin/pest --coverage",
+        "format": "vendor/bin/pint"
+    },
+    "extra": {
+        "statamic": {
+            "name": "Favorites",
+            "slug": "favorites",
+            "description": "Let visitors save entries for later"
+        },
+        "laravel": {
+            "providers": [
+                "Concept7\\StatamicFavorites\\ServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true,
+            "phpstan/extension-installer": true,
+            "pixelfear/composer-dist-plugin": true
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

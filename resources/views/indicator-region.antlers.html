@@ -1,0 +1,13 @@
+{{#
+    The counter behind indicator.antlers.html, which passes `indicator_classes`.
+    Rendered inside a nocache region, so a statically cached page still gets a
+    per-visitor number, and after a heart's form post and redirect the count has
+    moved even though the page around it is cached. The region reads its param bare,
+    never as `view:classes`, for the reason button-region.antlers.html gives.
+#}}
+{{ nocache select="indicator_classes" }}
+    <a href="{{ favorites:url }}" class="{{ indicator_classes }}">
+        {{ trans key="favorites::messages.title" }}
+        <span>{{ favorites:count }}</span>
+    </a>
+{{ /nocache }}
