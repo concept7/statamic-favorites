@@ -27,13 +27,14 @@ function makeTrip(string $slug): string
 test('the favorites page lists the saved entries, each with a pressed heart', function (): void {
     $brava = makeTrip('costa-brava');
 
-    $this->withSession(['favorites' => [$brava]])
+    $response = $this->withSession(['favorites' => [$brava]])
         ->get(route('favorites.index'))
         ->assertOk()
         ->assertSee('Costa brava')
         ->assertSee('id="favorite-'.$brava.'"', escape: false)
-        ->assertSee('aria-pressed="true"', escape: false)
-        ->assertSee('name="favorited"'."\n".'            value="0"', escape: false);
+        ->assertSee('aria-pressed="true"', escape: false);
+
+    expect($response->getContent())->toMatch('/name="favorited"\s+value="0"/');
 });
 
 test('the favorites page shows the empty state without favorites', function (): void {
