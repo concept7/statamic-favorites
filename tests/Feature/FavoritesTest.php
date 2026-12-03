@@ -1,8 +1,12 @@
 <?php
 
+use Concept7\StatamicFavorites\Contracts\FavoritesStore;
+use Concept7\StatamicFavorites\ServiceProvider;
+use Concept7\StatamicFavorites\Stores\SessionFavoritesStore;
 use Concept7\StatamicFavorites\Tags\Favorites;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
+use Statamic\Facades\Site;
 use Statamic\Tags\Loader;
 
 /**
@@ -221,12 +225,16 @@ test('the entries tag returns the favorited entries in hearted order', function 
         ->toBe(['sardinie', 'costa-brava']);
 });
 
-test('the favorites page is excluded from static caching', function (): void {
-    // Route::statamic() goes through Statamic's FrontendController, which puts
-    // the request in the statamic.web group — static caching included. The page
-    // renders one visitor's entries, so a cached copy would leak to everyone.
-    expect(config('statamic.static_caching.exclude.urls'))
-        ->toContain('/'.ltrim(config('favorites.route.uri'), '/'));
+test('the addon leaves the static cache exclusions to the site', function (): void {
+    // It used to write its uri into exclude.urls. On a site with Statamic's
+    // older, flat exclude list that hid the site's own exclusions, so pages
+    // like a checkout got cached. The page now skips static caching through
+    // its route instead, and the config stays the site's.
+    config()->set('statamic.static_caching.exclude', ['/checkout', '/account*']);
+
+    app()->getProvider(ServiceProvider::class)->bootAddon();
+
+    expect(config('statamic.static_caching.exclude'))->toBe(['/checkout', '/account*']);
 });
 
 test('the entries tag hands the entries over under an alias', function (): void {
@@ -246,4 +254,60 @@ test('the url tag is null when the favorites route is not registered', function 
     config()->set('favorites.route.name', 'not.registered');
 
     expect(favoritesTag('url')->url())->toBeNull();
+});
+
+test('the session store is the default favorites store', function (): void {
+    expect(app(FavoritesStore::class))->toBeInstanceOf(SessionFavoritesStore::class);
+});
+
+test('a favorites store the site binds itself is not replaced', function (): void {
+    // Statamic boots addons after every provider, the site's included, so the
+    // addon's own registration and boot have to leave a site's store alone.
+    $store = new class implements FavoritesStore
+    {
+        public function all(): array
+        {
+            return [];
+        }
+
+        public function contains(string $id): bool
+        {
+            return false;
+        }
+
+        public function set(string $id, bool $favorited): void {}
+
+        public function count(): int
+        {
+            return 0;
+        }
+    };
+
+    app()->instance(FavoritesStore::class, $store);
+
+    $provider = app()->getProvider(ServiceProvider::class);
+    $provider->register();
+    $provider->bootAddon();
+
+    expect(app(FavoritesStore::class))->toBe($store);
+});
+
+test('a single favoritable collection may be given as a string', function (): void {
+    config()->set('favorites.collections', 'trips');
+
+    $trip = makeFavoritable('trips', 'costa-brava');
+
+    $this->post(route('favorites.update'), ['entry' => $trip, 'favorited' => '1'])
+        ->assertSessionHasNoErrors();
+
+    expect(session()->get('favorites'))->toBe([$trip]);
+});
+
+test('the endpoint answers in the language of the site', function (): void {
+    config()->set('app.locale', 'en');
+    Site::setSites(['default' => ['name' => 'Site', 'url' => '/', 'locale' => 'nl_NL']]);
+
+    $this->postJson(route('favorites.update'), ['entry' => 'does-not-exist', 'favorited' => true])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['entry' => 'Onbekend item.']);
 });

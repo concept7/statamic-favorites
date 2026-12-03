@@ -5,6 +5,9 @@ classes: ''
 {{#
     The counter. Deliberately unstyled — override this at
     resources/views/vendor/favorites. The counter itself, and the nocache region it
-    renders in, is indicator-region.antlers.html.
+    renders in, is indicator-region.antlers.html. Renders nothing while the
+    route is switched off, as there is no page to link to.
 #}}
-{{ partial:favorites::indicator-region :indicator_classes="view:classes" }}
+{{ if {favorites:url} }}
+    {{ partial:favorites::indicator-region :indicator_classes="view:classes" }}
+{{ /if }}

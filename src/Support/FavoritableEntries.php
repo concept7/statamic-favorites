@@ -2,6 +2,7 @@
 
 namespace Concept7\StatamicFavorites\Support;
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Statamic\Contracts\Entries\Entry as EntryContract;
 use Statamic\Facades\Entry;
@@ -56,7 +57,7 @@ class FavoritableEntries
         /** @var EntryQueryBuilder $query */
         $query = Entry::query();
 
-        $collections = config('favorites.collections', ['*']);
+        $collections = Arr::wrap(config('favorites.collections') ?? ['*']);
 
         if (! in_array('*', $collections, true)) {
             $query->whereIn('collection', $collections);

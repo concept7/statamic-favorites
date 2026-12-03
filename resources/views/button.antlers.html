@@ -8,5 +8,10 @@ classes: ''
     resources/views/vendor/favorites. The heart itself, and the nocache region it
     renders in, is button-region.antlers.html, which says why it takes these params
     under names of its own.
+
+    Renders nothing while the route is switched off: without the endpoint the
+    form would post to the current page.
 #}}
-{{ partial:favorites::button-region :heart_id="view:id" :heart_classes="view:classes" }}
+{{ if {favorites:url} }}
+    {{ partial:favorites::button-region :heart_id="view:id" :heart_classes="view:classes" }}
+{{ /if }}

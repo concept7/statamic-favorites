@@ -36,7 +36,8 @@ return [
     |
     | The favorites page, and the endpoint every heart posts to, both on this
     | uri. Set enabled to false to switch both off, for example behind a
-    | feature flag: {{ favorites:url }} then returns null.
+    | feature flag: {{ favorites:url }} then returns null, and the shipped
+    | heart and counter render nothing.
     |
     */
 

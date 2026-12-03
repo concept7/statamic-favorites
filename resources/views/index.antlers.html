@@ -4,21 +4,25 @@
     installed, and so a project has something to replace. Override it at
     resources/views/vendor/favorites/index.antlers.html and render the entries
     however your site renders cards. Server-rendered without a nocache region, which
-    is safe because the addon excludes this page from static caching — see
-    ServiceProvider.
+    is safe because the page's route skips static caching — see routes/web.php.
+
+    The entries come in as `favorite_entries` inside the tag pair rather than
+    through an assignment: an Antlers assignment outlives the template, so an
+    `entries` set here would reach the layout and anything rendered after it.
 #}}
 <h1>{{ title ?? {trans key="favorites::messages.title"} }}</h1>
 
-{{ entries = {favorites:entries} }}
-{{ if entries | length }}
-    <ul>
-        {{ entries }}
-            <li>
-                <a href="{{ url }}">{{ title }}</a>
-                {{ partial:favorites::button :id="id" }}
-            </li>
-        {{ /entries }}
-    </ul>
-{{ else }}
-    <p>{{ trans key="favorites::messages.empty" }}</p>
-{{ /if }}
+{{ favorites:entries as="favorite_entries" }}
+    {{ if favorite_entries | length }}
+        <ul>
+            {{ favorite_entries }}
+                <li>
+                    <a href="{{ url }}">{{ title }}</a>
+                    {{ partial:favorites::button :id="id" }}
+                </li>
+            {{ /favorite_entries }}
+        </ul>
+    {{ else }}
+        <p>{{ trans key="favorites::messages.empty" }}</p>
+    {{ /if }}
+{{ /favorites:entries }}

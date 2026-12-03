@@ -1,6 +1,15 @@
+{{#
+    The layout a host would have. The footer probes for an `entries` variable
+    the favorites page must not leave behind.
+#}}
 <!doctype html>
 <html>
+<head>
+<title>{{ title }}</title>
+</head>
 <body>
+{{ partial:favorites::indicator }}
 {{ template_content }}
+<footer>[entries:{{ entries ? 'leaked' : 'none' }}]</footer>
 </body>
 </html>

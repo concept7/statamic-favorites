@@ -5,8 +5,10 @@ namespace Concept7\StatamicFavorites;
 use Concept7\StatamicFavorites\Contracts\FavoritesStore;
 use Concept7\StatamicFavorites\Stores\SessionFavoritesStore;
 use Concept7\StatamicFavorites\Tags\Favorites;
+use Statamic\Facades\Cascade;
 use Statamic\Providers\AddonServiceProvider;
 use Statamic\Tags\Tags;
+use Statamic\View\Cascade as ViewCascade;
 
 class ServiceProvider extends AddonServiceProvider
 {
@@ -21,32 +23,35 @@ class ServiceProvider extends AddonServiceProvider
      */
     protected $viewNamespace = 'favorites';
 
-    public function bootAddon(): void
+    /**
+     * The session store, unless the site binds a store of its own. This binds in
+     * register(), not bootAddon(): Statamic boots addons after every provider
+     * has booted, the site's included, so a binding made there replaced the
+     * site's. bindIf() also keeps a store the site bound before this ran.
+     */
+    public function register(): void
     {
-        $this->app->bind(FavoritesStore::class, SessionFavoritesStore::class);
+        parent::register();
 
-        $this->excludeFavoritesPageFromStaticCaching();
+        $this->app->bindIf(
+            FavoritesStore::class,
+            SessionFavoritesStore::class,
+        );
     }
 
     /**
-     * Route::statamic() hands the request to Statamic's FrontendController,
-     * whose constructor applies the statamic.web group — static caching
-     * middleware included. The favorites page renders one visitor's entries,
-     * so a cached copy would be served to everyone else. Excluding it here
-     * rather than in the host's config means a project cannot forget, and a
-     * published view override cannot drop the protection.
+     * Gives the favorites page its title in the site's language. Route data is
+     * fixed when the routes load, or when route:cache runs, before Statamic's
+     * Localize middleware picks the site's language; the cascade is hydrated
+     * while the page renders, after it. The title goes into the cascade rather
+     * than the template, so the layout's <title> and SEO tags see it too.
      */
-    private function excludeFavoritesPageFromStaticCaching(): void
+    public function bootAddon(): void
     {
-        if (! config('favorites.route.enabled', true)) {
-            return;
-        }
-
-        $uri = '/'.ltrim((string) config('favorites.route.uri', 'favorites'), '/');
-        $excluded = config('statamic.static_caching.exclude.urls') ?? [];
-
-        config(['statamic.static_caching.exclude.urls' => array_values(
-            array_unique([...$excluded, $uri])
-        )]);
+        Cascade::hydrated(function (ViewCascade $cascade): void {
+            if (request()->routeIs(config('favorites.route.name', 'favorites.index'))) {
+                $cascade->set('title', __('favorites::messages.title'));
+            }
+        });
     }
 }

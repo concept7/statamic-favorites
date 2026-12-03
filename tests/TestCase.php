@@ -16,11 +16,25 @@ abstract class TestCase extends AddonTestCase
 
     protected string $addonServiceProvider = ServiceProvider::class;
 
+    /**
+     * Since Statamic 6.35 a status query that selects entries by id looks their
+     * collections up in a map it builds once per request (Blink's
+     * `entry-to-collection-map`). A test creates its entries and queries them in
+     * the same request, so an entry saved after the first such query is missing
+     * from the map and drops out of every later status query, although its own
+     * status() is published. On a real request the content exists before the
+     * map is built, so each save here starts it over.
+     */
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->forgetEntryCollectionMapOnSave();
+        Event::listen(
+            EntrySaved::class,
+            function (): void {
+                Blink::forget('entry-to-collection-map');
+            },
+        );
 
         // The layout a host would have, so Route::statamic() pages render.
         View::addLocation(__DIR__.'/__fixtures__/views');
@@ -33,19 +47,5 @@ abstract class TestCase extends AddonTestCase
         $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
         $app['config']->set('cache.default', 'array');
         $app['config']->set('session.driver', 'array');
-    }
-
-    /**
-     * Since Statamic 6.35 a status query that selects entries by id looks their
-     * collections up in a map it builds once per request (Blink's
-     * `entry-to-collection-map`). A test creates its entries and queries them in
-     * the same request, so an entry saved after the first such query is missing
-     * from the map and drops out of every later status query, although its own
-     * status() is published. On a real request the content exists before the
-     * map is built, so each save here starts it over.
-     */
-    private function forgetEntryCollectionMapOnSave(): void
-    {
-        Event::listen(EntrySaved::class, fn () => Blink::forget('entry-to-collection-map'));
     }
 }

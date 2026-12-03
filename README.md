@@ -54,7 +54,8 @@ narrows what the endpoint accepts.
 
 `route` registers the favorites page and the endpoint the hearts post to, both
 on the same uri. Set `enabled` to `false` to switch both off, for example behind
-a feature flag; `{{ favorites:url }}` then returns `null`.
+a feature flag; `{{ favorites:url }}` then returns `null`, and the shipped heart
+and counter render nothing.
 
 Favorites last as long as `config('session.lifetime')`, so set that to
 something that means "later" (Laravel's default is two hours), and use a
@@ -86,6 +87,11 @@ A heart wherever an entry is shown, and the counter wherever you want it:
 `Concept7\StatamicFavorites\Support\FavoritableEntries` is public API: resolve
 it from the container to list a visitor's favorites in PHP, or swap it in a
 test.
+
+To keep favorites somewhere other than the session, on user accounts for
+example, bind your own `Concept7\StatamicFavorites\Contracts\FavoritesStore` in
+a service provider. The addon only binds its session store when nothing else is
+bound.
 
 ### Templates
 
@@ -124,8 +130,10 @@ before the other writes it, and the later write drops the earlier favorite.
 
 ### Static caching
 
-The addon excludes its own page from Statamic's static cache, because it
-renders one visitor's entries. It does that itself rather than leaving it to
+The favorites page is never statically cached, because it renders one
+visitor's entries. Its route drops Statamic's static caching middleware, so no
+strategy, hostname or exclude list can cache it, and the addon leaves your
+`static_caching` config alone. It does that itself rather than leaving it to
 your config, so a site cannot forget it and a view override cannot drop it.
 
 Everywhere else, anything that reads the visitor's favorites belongs inside

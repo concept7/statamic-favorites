@@ -19,8 +19,9 @@ use Illuminate\Validation\ValidationException;
  * guessed id into the store, and an entry deleted or unpublished since it
  * was hearted must still be removable.
  *
- * Answers a plain form post with a redirect back to the heart, and a request
- * that asks for JSON — a host's progressive enhancement — with the new state.
+ * Answers a plain form post with a redirect back to the heart it came from,
+ * rather than the top of a long listing page, and a request that asks for
+ * JSON — a host's progressive enhancement — with the new state.
  */
 class UpdateFavoriteController
 {
@@ -32,9 +33,12 @@ class UpdateFavoriteController
         $id = (string) $request->validated('entry');
         $favorited = $request->boolean('favorited');
 
-        throw_if($favorited && blank($entries->find($id)), ValidationException::withMessages([
-            'entry' => __('favorites::messages.unknown_entry'),
-        ]));
+        throw_if(
+            $favorited && blank($entries->find($id)),
+            ValidationException::withMessages([
+                'entry' => __('favorites::messages.unknown_entry'),
+            ]),
+        );
 
         $favorites->set($id, $favorited);
 
@@ -45,8 +49,6 @@ class UpdateFavoriteController
             ]);
         }
 
-        // The browser navigates, so send it back to the heart it came from
-        // rather than the top of a long listing page.
         return redirect()
             ->back(fallback: route(config('favorites.route.name', 'favorites.index')))
             ->withFragment('favorite-'.$id);
